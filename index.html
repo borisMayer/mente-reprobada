@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dios es la No-Creación — Teología Reformada</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: #070609; color: #fff; font-family: Georgia, 'Times New Roman', serif; }
+    @keyframes orb-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes orb-glow {
+      0%, 100% { box-shadow: 0 0 48px rgba(255,200,80,0.65), 0 0 96px rgba(255,150,30,0.35); }
+      50% { box-shadow: 0 0 80px rgba(255,230,120,0.9), 0 0 160px rgba(255,180,50,0.55); }
+    }
+    @keyframes bar-pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .pill { cursor: pointer; transition: all 0.18s ease; font-family: Georgia, serif; border: none; }
+    .pill:hover { transform: translateY(-2px); }
+    .pill.active {
+      background: rgba(255,185,50,0.18) !important;
+      border-color: rgba(255,195,70,0.7) !important;
+      color: rgba(255,235,150,1) !important;
+    }
+    .lim-btn { cursor: pointer; transition: all 0.18s ease; font-family: Georgia, serif; border: none; text-align: left; width: 100%; }
+    .lim-btn:hover { transform: translateY(-1px); }
+    .lim-btn.active {
+      border-color: rgba(140,185,255,0.55) !important;
+      background: rgba(60,110,240,0.12) !important;
+      color: rgba(200,220,255,1) !important;
+    }
+    .section-card { transition: background 0.2s; }
+    .section-card:hover { background: rgba(255,255,255,0.065) !important; }
+    .heresy-card { transition: border-color 0.2s, background 0.2s; width: 100%; text-align: left; font-family: Georgia, serif; }
+    .heresy-card:hover { border-color: rgba(220,80,80,0.4) !important; background: rgba(120,20,20,0.25) !important; }
+    .detail-panel { animation: fade-in 0.22s ease; }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr !important; }
+      .sep-bar { display: none !important; }
+      .bottom-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const divineAttributes = [
+      { id:"increado", label:"Increado", description:"Dios no tiene origen ni comienzo. No fue creado, formado ni emanado de ninguna realidad anterior a Él. Su existencia es absolutamente primera y sin causa eficiente externa.", verse:"Éxodo 3:14", verseText:"«YO SOY EL QUE SOY»", cite:"Bavinck: «Dios no tiene su ser de otro sino completamente de sí mismo — es el ser que es.»" },
+      { id:"eterno", label:"Eterno", description:"Dios existe fuera del tiempo y no está sujeto a su sucesión. No hay pasado ni futuro para Él; su eternidad es la posesión perfecta, simultánea y total de una vida sin límites.", verse:"Salmo 90:2", verseText:"«Desde la eternidad y hasta la eternidad, tú eres Dios»", cite:"Turretin: «La eternidad es la vida de Dios poseída toda a la vez, sin principio, fin ni sucesión.»" },
+      { id:"aseidad", label:"Aseidad", description:"Dios existe a se — por sí mismo — sin depender de nada ni de nadie para su existencia o sus perfecciones. Es la única existencia verdaderamente autónoma en el universo.", verse:"Juan 5:26", verseText:"«Así como el Padre tiene vida en sí mismo, así también ha dado al Hijo tener vida en sí mismo»", cite:"Westminster LC Q.7: «Dios tiene toda vida, gloria, bondad y bienaventuranza en sí mismo y por sí mismo.»" },
+      { id:"omnipotente", label:"Omnipotente", description:"El poder de Dios no tiene limitación externa. Todo lo que es coherente con su naturaleza santa puede realizarlo sin restricción ni impedimento. Su voluntad es eficaz absolutamente.", verse:"Job 42:2", verseText:"«Yo sé que todo lo puedes, y que no hay pensamiento que se enmascare de ti»", cite:"Bavinck: «El poder de Dios es inseparable de su sabiduría y voluntad; nunca es poder sin dirección.»" },
+      { id:"omnisciente", label:"Omnisciente", description:"Dios conoce todas las cosas de manera perfecta, exhaustiva e intuitiva — sin aprender ni razonar. Conoce todo acto pasado, presente y futuro, así como todas las posibilidades contingentes.", verse:"Salmo 139:2–4", verseText:"«Entiendes desde lejos mis pensamientos; aun no siendo formada la palabra en mi lengua, ya tú, Jehová, la conoces toda»", cite:"Bavinck: «El conocimiento de Dios no es discursivo; Él lo conoce todo de un solo acto eterno e inmutable.»" },
+      { id:"inmutable", label:"Inmutable", description:"Dios no cambia ni en su ser, ni en sus perfecciones, ni en sus propósitos ni en sus promesas. Toda variación que ocurre en el mundo no implica variación alguna en Él.", verse:"Malaquías 3:6", verseText:"«Yo Jehová no cambio; por esto, hijos de Jacob, no habéis sido consumidos»", cite:"Westminster LC Q.7: «Dios es inmutable en su ser, sabiduría, poder, santidad, justicia, bondad y verdad.»" },
+      { id:"santo", label:"Santo", description:"La santidad de Dios es su separación absoluta de todo mal moral y su perfecta pureza ética. Es el atributo que convoca adoración instintiva en todo ser creado consciente que lo contempla.", verse:"Isaías 6:3", verseText:"«Santo, Santo, Santo es el Señor de los ejércitos; toda la tierra está llena de su gloria»", cite:"Bavinck: «La santidad es la suma de todas las perfecciones morales de Dios — la gloria ética de su ser.»" },
+      { id:"soberano", label:"Soberano", description:"Dios gobierna sobre toda la creación con autoridad absoluta y sin limitación. Nada ocurre sin su permiso o decreto. Su providencia sustenta y dirige todo acontecimiento sin excepción.", verse:"Daniel 4:35", verseText:"«Hace según su voluntad en el ejército del cielo y en los habitantes de la tierra, sin que haya quien detenga su mano»", cite:"Calvino: «La soberanía de Dios no vulnera la realidad de las causas segundas ni la responsabilidad humana.»" },
+    ];
+
+    const creationLimits = [
+      { id:"no_define", label:"No define a Dios", description:"La creación es el producto libre de Dios, no su definición ni su necesidad. Dios no precisa la creación para ser perfecto, completo o Dios." },
+      { id:"no_contiene", label:"No contiene a Dios", description:"Ningún espacio, lugar o dimensión puede limitar o contener al Creador. Dios trasciende absolutamente toda categoría espacial y dimensional." },
+      { id:"no_vida", label:"Sin vida propia", description:"La materia no posee vida inherente. La vida existe en la creación únicamente porque Dios la infunde y la sustenta continuamente (conservatio Dei) en cada instante." },
+      { id:"no_esencia", label:"Sin esencia divina", description:"Ningún átomo creado participa de la naturaleza divina. La esencia de Dios jamás se transfiere, fragmenta ni comunica a ningún elemento de lo creado." },
+      { id:"no_fusion", label:"Sin fusión posible", description:"No hay absorción, emanación ni continuidad ontológica entre el Creador y la criatura. El Concilio de Calcedonia (451 d.C.) anticipa esta lógica: 'sin confusión, sin mezcla'." },
+      { id:"no_atributos", label:"Sin atributos divinos", description:"La creación no es omnisciente, omnipotente ni eterna. Solo posee cualidades derivadas, contingentes y finitas — dones otorgados, no perfecciones intrínsecas." },
+      { id:"depende", label:"Dependencia total", description:"La creación existe en dependencia absoluta de Dios. Sin su concurso providencial (concursus Dei), cesaría de existir en este mismo instante." },
+      { id:"sostenida", label:"Sostenida continuamente", description:"La preservación del universo (conservatio) es una acción divina constante y activa. El cosmos no se auto-mantiene en ningún sentido ni por un instante." },
+    ];
+
+    const heresies = [
+      { id:"pantheism", name:"Panteísmo", sub:"Dios = universo", error:"Identifica a Dios con el cosmos. La creación es la autoexpresión necesaria de la divinidad. Todo es Dios.", refutation:"Niega la trascendencia divina. Si Dios es el universo, Él cambiaría, sufriría y moriría con él — contrario a su inmutabilidad y aseidad absolutas.", ref:"Spinoza · Hegel · filosofía vedanta" },
+      { id:"panentheism", name:"Panenteísmo", sub:"El universo está 'en' Dios", error:"El mundo es el 'cuerpo' de Dios o está contenido en su ser. Dios contiene pero trasciende el cosmos.", refutation:"Compromete la aseidad divina — si el universo está en Dios, Dios depende del universo para ser lo que es, y el sufrimiento creatural contamina su ser.", ref:"Whitehead · Hartshorne · teología del proceso" },
+      { id:"emanationism", name:"Emanatismo", sub:"La creación emana de la esencia divina", error:"El universo fluye necesariamente de la esencia de Dios como luz del sol. La creación comparte naturaleza divina de manera degradada.", refutation:"La creación ex nihilo reformada niega cualquier continuidad ontológica. Dios crea voluntariamente, no por necesidad, y la criatura no posee ninguna fracción de su esencia.", ref:"Plotino · neoplatonismo · gnosis" },
+    ];
+
+    function App() {
+      const [selAttr, setSelAttr] = useState(null);
+      const [selLimit, setSelLimit] = useState(null);
+      const [selHeresy, setSelHeresy] = useState(null);
+
+      const toggleAttr = (a) => { setSelAttr(selAttr?.id === a.id ? null : a); setSelLimit(null); };
+      const toggleLimit = (l) => { setSelLimit(selLimit?.id === l.id ? null : l); setSelAttr(null); };
+      const toggleHeresy = (h) => setSelHeresy(selHeresy?.id === h.id ? null : h);
+
+      return (
+        <div style={{minHeight:"100vh",background:"#070609",color:"#fff",fontFamily:"Georgia,'Times New Roman',serif",position:"relative",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:0,left:0,right:0,height:"60%",background:"radial-gradient(ellipse 70% 50% at 28% -5%, rgba(255,175,40,0.07) 0%, transparent 70%)",pointerEvents:"none"}} />
+          <div style={{position:"absolute",top:0,left:0,right:0,height:"60%",background:"radial-gradient(ellipse 70% 50% at 72% -5%, rgba(70,120,255,0.07) 0%, transparent 70%)",pointerEvents:"none"}} />
+
+          <div style={{maxWidth:"1180px",margin:"0 auto",padding:"72px 28px 96px"}}>
+
+            {/* HEADER */}
+            <div style={{textAlign:"center",marginBottom:"72px"}}>
+              <div style={{fontSize:"11px",letterSpacing:"0.55em",color:"rgba(200,170,95,0.45)",textTransform:"uppercase",marginBottom:"22px"}}>
+                Teología Reformada · Distinción Ontológica · Creatio Ex Nihilo
+              </div>
+              <h1 style={{margin:0,letterSpacing:"0.03em",lineHeight:1.04}}>
+                <span style={{display:"block",fontSize:"clamp(28px, 4.5vw, 58px)",fontWeight:"bold",color:"rgba(238,225,198,0.88)"}}>DIOS ES</span>
+                <span style={{display:"block",fontSize:"clamp(44px, 8vw, 106px)",fontWeight:"bold",color:"rgba(255,212,72,0.95)"}}>LA NO-CREACIÓN</span>
+              </h1>
+              <div style={{marginTop:"14px",fontSize:"15px",letterSpacing:"0.28em",color:"rgba(180,162,135,0.62)",textTransform:"uppercase"}}>
+                El Increado · Distinción absoluta y permanente
+              </div>
+
+              <div style={{marginTop:"40px",display:"flex",flexWrap:"wrap",justifyContent:"center",gap:"10px"}}>
+                {divineAttributes.map(a => (
+                  <button key={a.id} className={`pill${selAttr?.id===a.id?" active":""}`} onClick={()=>toggleAttr(a)}
+                    style={{padding:"9px 22px",borderRadius:"9999px",border:`1px solid rgba(255,200,75,${selAttr?.id===a.id?"0.65":"0.22"})`,background:selAttr?.id===a.id?"rgba(255,185,50,0.18)":"rgba(255,255,255,0.04)",color:selAttr?.id===a.id?"rgba(255,235,150,1)":"rgba(198,184,158,0.85)",fontSize:"14px"}}>
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+
+              {selAttr && (
+                <div className="detail-panel" style={{marginTop:"26px",padding:"28px 36px 24px",borderRadius:"20px",border:"1px solid rgba(255,200,75,0.22)",background:"rgba(22,16,4,0.92)",maxWidth:"680px",margin:"26px auto 0",textAlign:"left"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"14px"}}>
+                    <span style={{fontSize:"21px",fontWeight:"bold",color:"rgba(255,220,95,0.97)"}}>{selAttr.label}</span>
+                    <button onClick={()=>setSelAttr(null)} style={{background:"none",border:"none",color:"rgba(160,145,115,0.55)",cursor:"pointer",fontSize:"22px",lineHeight:1,padding:0,fontFamily:"sans-serif"}}>×</button>
+                  </div>
+                  <p style={{color:"rgba(190,178,158,0.92)",lineHeight:1.78,margin:"0 0 16px",fontSize:"15px"}}>{selAttr.description}</p>
+                  <div style={{borderTop:"1px solid rgba(255,200,75,0.1)",paddingTop:"14px",display:"flex",flexDirection:"column",gap:"6px"}}>
+                    <div style={{fontSize:"13px",color:"rgba(200,172,88,0.75)",fontStyle:"italic"}}>{selAttr.verse} — {selAttr.verseText}</div>
+                    <div style={{fontSize:"12px",color:"rgba(148,138,118,0.6)",fontStyle:"italic"}}>{selAttr.cite}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* MAIN GRID */}
+            <div className="main-grid" style={{display:"grid",gridTemplateColumns:"1fr 40px 1fr",gap:"28px",alignItems:"start"}}>
+
+              {/* LEFT — DIOS */}
+              <div style={{borderRadius:"28px",border:"1px solid rgba(255,198,70,0.1)",background:"rgba(255,175,40,0.025)",padding:"44px 36px",display:"flex",flexDirection:"column",minHeight:"580px"}}>
+                <div style={{textAlign:"center"}}>
+                  <div style={{fontSize:"11px",letterSpacing:"0.38em",color:"rgba(200,168,88,0.42)",textTransform:"uppercase",marginBottom:"8px"}}>El Creador</div>
+                  <div style={{fontSize:"34px",fontWeight:"bold",color:"rgba(255,240,198,0.95)",letterSpacing:"0.09em",marginBottom:"36px"}}>DIOS</div>
+                  <div style={{width:"96px",height:"96px",margin:"0 auto 36px",borderRadius:"50%",background:"radial-gradient(circle at 40% 32%, rgba(255,255,255,1) 0%, rgba(255,235,140,0.92) 28%, rgba(255,170,40,0.55) 62%, transparent 100%)",animation:"orb-float 5s ease-in-out infinite, orb-glow 3.5s ease-in-out infinite"}} />
+                </div>
+                <div style={{display:"flex",flexDirection:"column",gap:"16px",flex:1}}>
+                  {[
+                    {title:"Esencia incomunicable",body:"Ningún átomo creado contiene naturaleza divina. La esencia increada jamás se divide, transfiere ni comunica a lo creado — ni siquiera de forma parcial o degradada."},
+                    {title:"Distinción ontológica absoluta",body:"Dios no se fusiona con la creación. No hay absorción, emanación ni continuidad ontológica entre Creador y criatura. Esta distinción es permanente e irreversible."},
+                    {title:"Creador voluntario y libre",body:"La creación no fue necesaria para Dios. Fue un acto libre de su voluntad soberana. Dios es perfectamente completo — ad intra — sin la creación."},
+                  ].map(({title,body})=>(
+                    <div key={title} style={{borderRadius:"14px",background:"rgba(0,0,0,0.42)",border:"1px solid rgba(255,198,70,0.1)",padding:"18px 20px"}}>
+                      <h3 style={{fontSize:"15px",fontWeight:"bold",color:"rgba(255,215,95,0.9)",margin:"0 0 8px"}}>{title}</h3>
+                      <p style={{color:"rgba(172,162,142,0.88)",lineHeight:1.74,margin:0,fontSize:"14px"}}>{body}</p>
+                    </div>
+                  ))}
+                </div>
+                <div style={{marginTop:"26px",textAlign:"center",color:"rgba(135,124,102,0.62)",fontStyle:"italic",fontSize:"14px",borderTop:"1px solid rgba(255,198,70,0.07)",paddingTop:"20px"}}>
+                  «El Creador permanece eternamente distinto de todo lo creado.»
+                </div>
+              </div>
+
+              {/* CENTER BAR */}
+              <div className="sep-bar" style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"580px"}}>
+                <div style={{position:"relative",height:"540px",width:"4px",borderRadius:"999px",background:"linear-gradient(to bottom, rgba(255,245,210,0.92) 0%, rgba(255,205,75,0.75) 22%, rgba(255,255,255,0.95) 50%, rgba(145,188,255,0.75) 78%, rgba(175,210,255,0.65) 100%)",animation:"bar-pulse 4.5s ease-in-out infinite"}}>
+                  <div style={{position:"absolute",inset:"-6px 0",borderRadius:"999px",background:"inherit",filter:"blur(6px)",opacity:0.45}} />
+                </div>
+              </div>
+
+              {/* RIGHT — CREACIÓN */}
+              <div style={{borderRadius:"28px",border:"1px solid rgba(145,188,255,0.1)",background:"rgba(70,115,255,0.02)",padding:"44px 36px",display:"flex",flexDirection:"column",minHeight:"580px"}}>
+                <div style={{textAlign:"center"}}>
+                  <div style={{fontSize:"11px",letterSpacing:"0.38em",color:"rgba(135,168,220,0.42)",textTransform:"uppercase",marginBottom:"8px"}}>Lo creado</div>
+                  <div style={{fontSize:"34px",fontWeight:"bold",color:"rgba(195,218,255,0.9)",letterSpacing:"0.09em",marginBottom:"32px"}}>CREACIÓN</div>
+                </div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px",marginBottom:"20px"}}>
+                  {creationLimits.map(l=>(
+                    <button key={l.id} className={`lim-btn${selLimit?.id===l.id?" active":""}`} onClick={()=>toggleLimit(l)}
+                      style={{borderRadius:"12px",border:`1px solid rgba(140,185,255,${selLimit?.id===l.id?"0.5":"0.12"})`,background:selLimit?.id===l.id?"rgba(60,110,240,0.12)":"rgba(0,0,0,0.38)",padding:"13px 15px",color:selLimit?.id===l.id?"rgba(200,220,255,1)":"rgba(160,182,220,0.82)",fontSize:"13px",fontWeight:"500",lineHeight:1.35}}>
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+                {selLimit && (
+                  <div className="detail-panel" style={{borderRadius:"14px",border:"1px solid rgba(140,185,255,0.22)",background:"rgba(8,12,30,0.88)",padding:"18px 20px",marginBottom:"18px"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}}>
+                      <span style={{fontSize:"15px",fontWeight:"bold",color:"rgba(178,208,255,0.95)"}}>{selLimit.label}</span>
+                      <button onClick={()=>setSelLimit(null)} style={{background:"none",border:"none",color:"rgba(120,150,200,0.45)",cursor:"pointer",fontSize:"20px",padding:0,lineHeight:1,fontFamily:"sans-serif"}}>×</button>
+                    </div>
+                    <p style={{color:"rgba(152,175,215,0.88)",lineHeight:1.74,margin:0,fontSize:"14px"}}>{selLimit.description}</p>
+                  </div>
+                )}
+                <div style={{flex:1,borderRadius:"18px",border:"1px solid rgba(140,185,255,0.1)",background:"rgba(12,18,45,0.5)",padding:"22px 20px"}}>
+                  <div style={{fontSize:"16px",fontWeight:"bold",color:"rgba(198,218,255,0.9)",marginBottom:"12px"}}>La creación es dependiente</div>
+                  <div style={{display:"flex",flexDirection:"column",gap:"11px",fontSize:"14px",color:"rgba(148,172,215,0.85)",lineHeight:1.75}}>
+                    <p style={{margin:0}}>La materia no posee vida inherente. No existe poder autónomo en la creación para sostenerse a sí misma ni por un instante.</p>
+                    <p style={{margin:0}}>Todo movimiento, orden y continuidad existen porque Dios sustenta activamente el universo mediante su concurso providencial.</p>
+                    <p style={{margin:0}}>La creación interactúa con Dios porque Él la sustenta, no porque participe de su esencia. Inmanencia no implica mezcla.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* SIN CONFUSIÓN */}
+            <div style={{marginTop:"72px",borderRadius:"28px",border:"1px solid rgba(255,198,70,0.1)",background:"rgba(7,5,2,0.92)",padding:"56px 44px",textAlign:"center"}}>
+              <h2 style={{fontSize:"clamp(20px, 3.8vw, 44px)",color:"rgba(255,240,198,0.95)",fontWeight:"bold",margin:"0 0 18px",letterSpacing:"0.04em"}}>
+                SIN CONFUSIÓN · SIN MEZCLA · SIN FUSIÓN
+              </h2>
+              <p style={{maxWidth:"700px",margin:"0 auto 48px",color:"rgba(172,162,142,0.86)",fontSize:"17px",lineHeight:1.82}}>
+                La creación jamás se convierte en Dios, ni Dios se convierte en creación. El universo no es fuente de vida, conciencia ni divinidad. Todo depende absolutamente del Ser increado que sostiene cada instante de existencia.
+              </p>
+              <div className="bottom-grid" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"20px",textAlign:"left"}}>
+                {[
+                  {title:"Trascendencia",icon:"↑",body:"Dios existe fuera y por encima de toda categoría creada. No puede ser contenido, definido ni limitado por el universo."},
+                  {title:"Inmanencia",icon:"◎",body:"Dios sustenta continuamente toda la existencia sin mezclarse con ella. Su presencia omnipresente no compromete su distinción ontológica."},
+                  {title:"Dependencia absoluta",icon:"↓",body:"La creación no posee autonomía ontológica ni poder independiente. Todo el ser creatural es ser donado, derivado y contingente."},
+                ].map(({title,icon,body})=>(
+                  <div key={title} className="section-card" style={{borderRadius:"18px",border:"1px solid rgba(255,255,255,0.06)",background:"rgba(255,255,255,0.03)",padding:"26px 22px"}}>
+                    <div style={{fontSize:"22px",color:"rgba(255,198,70,0.55)",marginBottom:"10px"}}>{icon}</div>
+                    <div style={{fontSize:"18px",fontWeight:"bold",color:"rgba(255,218,105,0.9)",marginBottom:"10px"}}>{title}</div>
+                    <p style={{color:"rgba(162,152,132,0.86)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* HEREJÍAS */}
+            <div style={{marginTop:"64px"}}>
+              <div style={{textAlign:"center",marginBottom:"36px"}}>
+                <div style={{fontSize:"11px",letterSpacing:"0.5em",color:"rgba(220,80,80,0.4)",textTransform:"uppercase",marginBottom:"10px"}}>Contrastes Doctrinales</div>
+                <h2 style={{fontSize:"clamp(18px, 3vw, 32px)",color:"rgba(235,218,192,0.88)",fontWeight:"bold",margin:0,letterSpacing:"0.03em"}}>LO QUE LA DISTINCIÓN NIEGA</h2>
+                <p style={{marginTop:"10px",color:"rgba(160,148,128,0.65)",fontSize:"14px"}}>Haz clic en cada herejía para ver su error y su refutación reformada</p>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:"18px"}}>
+                {heresies.map(h=>(
+                  <div key={h.id}>
+                    <button className="heresy-card" onClick={()=>toggleHeresy(h)}
+                      style={{borderRadius:"16px",border:`1px solid ${selHeresy?.id===h.id?"rgba(220,80,80,0.4)":"rgba(200,60,60,0.15)"}`,background:selHeresy?.id===h.id?"rgba(120,20,20,0.28)":"rgba(60,5,5,0.18)",padding:"22px 20px",cursor:"pointer"}}>
+                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                        <div>
+                          <div style={{fontSize:"17px",fontWeight:"bold",color:"rgba(240,175,155,0.9)",marginBottom:"4px"}}>{h.name}</div>
+                          <div style={{fontSize:"12px",color:"rgba(200,130,115,0.6)",fontStyle:"italic"}}>{h.sub}</div>
+                        </div>
+                        <span style={{color:"rgba(200,100,80,0.5)",fontSize:"18px",lineHeight:1,marginLeft:"10px"}}>{selHeresy?.id===h.id?"−":"+"}</span>
+                      </div>
+                    </button>
+                    {selHeresy?.id===h.id && (
+                      <div className="detail-panel" style={{borderRadius:"0 0 16px 16px",border:"1px solid rgba(220,80,80,0.3)",borderTop:"none",background:"rgba(25,6,6,0.88)",padding:"20px 22px"}}>
+                        <div style={{marginBottom:"14px"}}>
+                          <div style={{fontSize:"12px",letterSpacing:"0.25em",color:"rgba(220,120,100,0.55)",textTransform:"uppercase",marginBottom:"6px"}}>La posición errada</div>
+                          <p style={{color:"rgba(215,175,165,0.88)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{h.error}</p>
+                        </div>
+                        <div style={{borderTop:"1px solid rgba(200,60,60,0.12)",paddingTop:"14px",marginBottom:"12px"}}>
+                          <div style={{fontSize:"12px",letterSpacing:"0.25em",color:"rgba(100,200,140,0.55)",textTransform:"uppercase",marginBottom:"6px"}}>Refutación reformada</div>
+                          <p style={{color:"rgba(165,210,185,0.88)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{h.refutation}</p>
+                        </div>
+                        <div style={{fontSize:"11px",color:"rgba(148,130,115,0.5)",fontStyle:"italic"}}>Fuentes históricas: {h.ref}</div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* FOOTER */}
+            <div style={{marginTop:"64px",textAlign:"center"}}>
+              <div style={{fontSize:"19px",color:"rgba(198,182,152,0.68)",fontStyle:"italic",marginBottom:"10px"}}>
+                «Porque en Él subsisten todas las cosas.»
+              </div>
+              <div style={{fontSize:"11px",letterSpacing:"0.32em",color:"rgba(118,108,88,0.42)",textTransform:"uppercase"}}>
+                Colosenses 1:17 · Hechos 17:28 · Hebreos 1:3 · Nehemías 9:6
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
