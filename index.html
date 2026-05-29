@@ -1,290 +1,749 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dios es la No-Creación — Teología Reformada</title>
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { background: #070609; color: #fff; font-family: Georgia, 'Times New Roman', serif; }
-    @keyframes orb-float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-12px); }
-    }
-    @keyframes orb-glow {
-      0%, 100% { box-shadow: 0 0 48px rgba(255,200,80,0.65), 0 0 96px rgba(255,150,30,0.35); }
-      50% { box-shadow: 0 0 80px rgba(255,230,120,0.9), 0 0 160px rgba(255,180,50,0.55); }
-    }
-    @keyframes bar-pulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
-    }
-    @keyframes fade-in {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .pill { cursor: pointer; transition: all 0.18s ease; font-family: Georgia, serif; border: none; }
-    .pill:hover { transform: translateY(-2px); }
-    .pill.active {
-      background: rgba(255,185,50,0.18) !important;
-      border-color: rgba(255,195,70,0.7) !important;
-      color: rgba(255,235,150,1) !important;
-    }
-    .lim-btn { cursor: pointer; transition: all 0.18s ease; font-family: Georgia, serif; border: none; text-align: left; width: 100%; }
-    .lim-btn:hover { transform: translateY(-1px); }
-    .lim-btn.active {
-      border-color: rgba(140,185,255,0.55) !important;
-      background: rgba(60,110,240,0.12) !important;
-      color: rgba(200,220,255,1) !important;
-    }
-    .section-card { transition: background 0.2s; }
-    .section-card:hover { background: rgba(255,255,255,0.065) !important; }
-    .heresy-card { transition: border-color 0.2s, background 0.2s; width: 100%; text-align: left; font-family: Georgia, serif; }
-    .heresy-card:hover { border-color: rgba(220,80,80,0.4) !important; background: rgba(120,20,20,0.25) !important; }
-    .detail-panel { animation: fade-in 0.22s ease; }
-    @media (max-width: 860px) {
-      .main-grid { grid-template-columns: 1fr !important; }
-      .sep-bar { display: none !important; }
-      .bottom-grid { grid-template-columns: 1fr !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORRUPTIO — La Caída de la Mente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --gold:       #C9A84C;
+  --gold-dim:   #6B5420;
+  --gold-deep:  #3A2A0A;
+  --blood:      #7A1515;
+  --blood-deep: #330000;
+  --void:       #000000;
+  --ash:        #08060A;
+  --light:      #EBE1CC;
+  --muted:      #7A6E5A;
+  --renewal:    #C8D8FF;
+  --steel:      #2A3050;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--void);
+  color: var(--light);
+  font-family: 'IM Fell English', Georgia, serif;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+#canvas {
+  position: fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index: 0; pointer-events: none;
+}
+
+#progress {
+  position: fixed; top:0; left:0; height:1px;
+  background: var(--gold); z-index: 999; width:0;
+  transition: width 0.08s linear;
+}
+
+#nav-dots {
+  position: fixed; right: 1.4rem; top:50%;
+  transform: translateY(-50%); z-index: 100;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold-dim); opacity: 0.45;
+  cursor: pointer; border: none; transition: all 0.35s;
+}
+.dot.active { opacity: 1; background: var(--gold); transform: scale(1.9); }
+
+section {
+  min-height: 100vh; position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 5rem 2rem 6rem; text-align: center;
+  overflow: hidden;
+}
+
+/* ── ANIMATE ON SCROLL ─────────────────── */
+.a {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity 1.3s ease, transform 1.3s ease;
+}
+.a.d1 { transition-delay: 0.15s; }
+.a.d2 { transition-delay: 0.32s; }
+.a.d3 { transition-delay: 0.52s; }
+.a.d4 { transition-delay: 0.72s; }
+.a.d5 { transition-delay: 0.95s; }
+.a.d6 { transition-delay: 1.2s; }
+section.vis .a { opacity: 1; transform: translateY(0); }
+
+/* ── TYPOGRAPHY ────────────────────────── */
+.eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 0.55em;
+  color: var(--gold-dim); text-transform: uppercase;
+  margin-bottom: 1.4rem;
+}
+.act-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2.6rem, 8vw, 6.5rem);
+  font-weight: 900; letter-spacing: 0.07em;
+  line-height: 1; margin-bottom: 0.4rem;
+}
+.act-sub {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.78rem, 1.4vw, 1.05rem);
+  letter-spacing: 0.28em; color: var(--muted);
+  margin-bottom: 2.4rem;
+}
+.verse {
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  max-width: 680px; line-height: 2.1; color: var(--light);
+  margin-bottom: 0.8rem;
+}
+.verse-ref {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.35em;
+  color: var(--gold-dim); margin-bottom: 2rem;
+}
+.body-txt {
+  font-size: clamp(0.88rem, 1.5vw, 1.08rem);
+  color: var(--muted); max-width: 540px;
+  line-height: 1.95; margin-top: 0.8rem;
+}
+.divider {
+  width: 1px; height: 52px;
+  background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+  margin: 0 auto 2rem;
+}
+.scroll-hint {
+  position: absolute; bottom: 2.2rem; left:50%;
+  transform: translateX(-50%);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem; letter-spacing: 0.45em;
+  color: var(--gold-dim); animation: breathe 2.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { opacity:.35; transform: translateX(-50%) translateY(0); }
+  50%      { opacity:.85; transform: translateX(-50%) translateY(-7px); }
+}
+
+/* ── HEART SVG ─────────────────────────── */
+.heart-wrap { margin: 2rem auto; width:170px; height:170px; position:relative; }
+.heart-svg   { width:100%; height:100%; }
+
+@keyframes pulse-gold {
+  0%,100% { filter: drop-shadow(0 0 18px rgba(201,168,76,.5)); transform:scale(1); }
+  50%     { filter: drop-shadow(0 0 42px rgba(245,209,120,.9)); transform:scale(1.05); }
+}
+@keyframes pulse-blood {
+  0%,100% { filter: drop-shadow(0 0 10px rgba(150,0,0,.3)); transform:scale(1); }
+  50%     { filter: drop-shadow(0 0 22px rgba(200,0,0,.6)); transform:scale(.97); }
+}
+@keyframes pulse-divine {
+  0%,100% { filter: drop-shadow(0 0 28px rgba(180,200,255,.5)); transform:scale(1); }
+  50%     { filter: drop-shadow(0 0 60px rgba(200,220,255,1)); transform:scale(1.06); }
+}
+.heart-gold   { animation: pulse-gold  2.4s ease-in-out infinite; }
+.heart-blood  { animation: pulse-blood 1.8s ease-in-out infinite; }
+.heart-divine { animation: pulse-divine 2.8s ease-in-out infinite; }
+
+/* ── GLITCH ─────────────────────────────── */
+@keyframes glitch-a {
+  0%  { clip-path:inset(0 0 98% 0); transform:translate(0); }
+  8%  { clip-path:inset(28% 0 42% 0); transform:translate(-4px,1px); }
+  16% { clip-path:inset(62% 0 12% 0); transform:translate(4px,-1px); }
+  24% { clip-path:inset(8% 0 78% 0); transform:translate(-2px); }
+  32% { clip-path:inset(0 0 0 0); transform:translate(0); }
+  100%{ clip-path:inset(0 0 0 0); transform:translate(0); }
+}
+@keyframes glitch-b {
+  0%  { clip-path:inset(0 0 98% 0); transform:translate(0); }
+  10% { clip-path:inset(45% 0 35% 0); transform:translate(3px,-2px); }
+  20% { clip-path:inset(15% 0 65% 0); transform:translate(-3px,2px); }
+  30% { clip-path:inset(0 0 0 0); transform:translate(0); }
+  100%{ clip-path:inset(0 0 0 0); transform:translate(0); }
+}
+.glitch { position:relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position:absolute;
+  inset:0; font-family:inherit; font-size:inherit;
+  font-weight:inherit; letter-spacing:inherit;
+}
+.glitch::before {
+  color:#FF3030; opacity:.65; left:-3px;
+  animation: glitch-a 3.5s 0.8s infinite;
+}
+.glitch::after {
+  color:#3030FF; opacity:.45; left:3px;
+  animation: glitch-b 3.5s 1.4s infinite;
+}
+
+/* ── CORRUPTION NOISE ────────────────────── */
+.noise {
+  font-family:'Space Mono', monospace;
+  font-size:0.48rem; color:#5A1515; opacity:.45;
+  max-width:420px; line-height:1.6; letter-spacing:.07em;
+  word-break:break-all; margin-top:1.5rem;
+}
+
+/* ── ACT VI SPECIAL ──────────────────────── */
+#s6 { background: #010000; }
+
+/* ── ACT VII LIGHT BEAM ──────────────────── */
+.light-beam {
+  width:1px; margin:2.5rem auto 0;
+  background: linear-gradient(to bottom, rgba(235,225,200,.9), transparent);
+  animation: beam 2.5s ease infinite alternate;
+}
+@keyframes beam { 0%{height:40px;opacity:.4} 100%{height:100px;opacity:1} }
+
+/* ── FILTER SECTION ──────────────────────── */
+#s-filter { background:#06030A; }
+.filter-tabs {
+  display:flex; border:1px solid var(--gold-dim);
+  overflow:hidden; margin:2rem 0 1.5rem;
+}
+.ftab {
+  padding:.85rem 2.2rem;
+  font-family:'Cinzel', serif;
+  font-size:.75rem; letter-spacing:.22em;
+  background:transparent; border:none; cursor:pointer;
+  color:var(--muted); transition:all .6s ease;
+}
+.ftab.nat.on { background:#3A0000; color:#FF9090; }
+.ftab.ren.on { background:#0A1530; color:#90B8FF; }
+
+.fbox {
+  max-width:640px; width:100%; padding:2.5rem;
+  border:1px solid; font-size:1rem; line-height:2;
+  transition:all .9s ease; position:relative; overflow:hidden;
+}
+.fbox.nat {
+  border-color:var(--blood); background:rgba(40,0,0,.4);
+  color:#BB8888; filter:contrast(.82) saturate(.6);
+  letter-spacing:.04em;
+}
+.fbox.nat::after {
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(0deg,
+    transparent 0,transparent 2px,
+    rgba(120,0,0,.06) 2px,rgba(120,0,0,.06) 4px);
+  pointer-events:none;
+}
+.fbox.ren {
+  border-color:#2040A0; background:rgba(10,20,52,.45);
+  color:var(--light); filter:none; letter-spacing:0;
+}
+.fbox p.code {
+  font-family:'Space Mono',monospace;
+  font-size:.72rem; opacity:.65; margin-top:1.2rem;
+  line-height:1.8; letter-spacing:.05em;
+}
+.fdesc {
+  font-family:'Space Mono',monospace;
+  font-size:.62rem; letter-spacing:.28em;
+  color:var(--muted); max-width:540px;
+  line-height:1.75; margin-top:1rem;
+}
+
+/* ── HEART MAP TABLE ──────────────────────── */
+.sin-table {
+  border-collapse:collapse; width:100%;
+  max-width:480px; margin:2rem auto;
+}
+.sin-table th {
+  font-family:'Space Mono',monospace;
+  font-size:.62rem; letter-spacing:.2em;
+  color:var(--gold-dim); padding:.5rem 1rem;
+  border-bottom:1px solid var(--gold-deep);
+  text-align:left;
+}
+.sin-table td {
+  padding:.55rem 1rem; color:var(--muted);
+  border-bottom:1px solid rgba(100,80,40,.15);
+  font-style:italic;
+}
+.sin-table td:first-child { color:var(--light); font-style:normal; }
+
+/* ── CLOSING ─────────────────────────────── */
+#s-close {
+  background:radial-gradient(ellipse at 50% 40%,
+    #040820 0%, #010108 50%, #000000 100%);
+}
+#stars { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.star {
+  position:absolute; border-radius:50%;
+  background:#FFFFFF; animation:twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100%{opacity:.08} 50%{opacity:.7}
+}
+.final-line {
+  font-style:italic;
+  font-size:clamp(1.1rem, 2.4vw, 1.75rem);
+  max-width:680px; line-height:2.1;
+  color:var(--muted); margin-bottom:1.8rem;
+}
+.final-promise {
+  font-family:'Cinzel',serif;
+  font-size:clamp(1rem,2vw,1.6rem);
+  letter-spacing:.13em; color:var(--gold);
+  text-shadow:0 0 60px rgba(201,168,76,.6);
+}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="text/babel">
-    const { useState } = React;
 
-    const divineAttributes = [
-      { id:"increado", label:"Increado", description:"Dios no tiene origen ni comienzo. No fue creado, formado ni emanado de ninguna realidad anterior a Él. Su existencia es absolutamente primera y sin causa eficiente externa.", verse:"Éxodo 3:14", verseText:"«YO SOY EL QUE SOY»", cite:"Bavinck: «Dios no tiene su ser de otro sino completamente de sí mismo — es el ser que es.»" },
-      { id:"eterno", label:"Eterno", description:"Dios existe fuera del tiempo y no está sujeto a su sucesión. No hay pasado ni futuro para Él; su eternidad es la posesión perfecta, simultánea y total de una vida sin límites.", verse:"Salmo 90:2", verseText:"«Desde la eternidad y hasta la eternidad, tú eres Dios»", cite:"Turretin: «La eternidad es la vida de Dios poseída toda a la vez, sin principio, fin ni sucesión.»" },
-      { id:"aseidad", label:"Aseidad", description:"Dios existe a se — por sí mismo — sin depender de nada ni de nadie para su existencia o sus perfecciones. Es la única existencia verdaderamente autónoma en el universo.", verse:"Juan 5:26", verseText:"«Así como el Padre tiene vida en sí mismo, así también ha dado al Hijo tener vida en sí mismo»", cite:"Westminster LC Q.7: «Dios tiene toda vida, gloria, bondad y bienaventuranza en sí mismo y por sí mismo.»" },
-      { id:"omnipotente", label:"Omnipotente", description:"El poder de Dios no tiene limitación externa. Todo lo que es coherente con su naturaleza santa puede realizarlo sin restricción ni impedimento. Su voluntad es eficaz absolutamente.", verse:"Job 42:2", verseText:"«Yo sé que todo lo puedes, y que no hay pensamiento que se enmascare de ti»", cite:"Bavinck: «El poder de Dios es inseparable de su sabiduría y voluntad; nunca es poder sin dirección.»" },
-      { id:"omnisciente", label:"Omnisciente", description:"Dios conoce todas las cosas de manera perfecta, exhaustiva e intuitiva — sin aprender ni razonar. Conoce todo acto pasado, presente y futuro, así como todas las posibilidades contingentes.", verse:"Salmo 139:2–4", verseText:"«Entiendes desde lejos mis pensamientos; aun no siendo formada la palabra en mi lengua, ya tú, Jehová, la conoces toda»", cite:"Bavinck: «El conocimiento de Dios no es discursivo; Él lo conoce todo de un solo acto eterno e inmutable.»" },
-      { id:"inmutable", label:"Inmutable", description:"Dios no cambia ni en su ser, ni en sus perfecciones, ni en sus propósitos ni en sus promesas. Toda variación que ocurre en el mundo no implica variación alguna en Él.", verse:"Malaquías 3:6", verseText:"«Yo Jehová no cambio; por esto, hijos de Jacob, no habéis sido consumidos»", cite:"Westminster LC Q.7: «Dios es inmutable en su ser, sabiduría, poder, santidad, justicia, bondad y verdad.»" },
-      { id:"santo", label:"Santo", description:"La santidad de Dios es su separación absoluta de todo mal moral y su perfecta pureza ética. Es el atributo que convoca adoración instintiva en todo ser creado consciente que lo contempla.", verse:"Isaías 6:3", verseText:"«Santo, Santo, Santo es el Señor de los ejércitos; toda la tierra está llena de su gloria»", cite:"Bavinck: «La santidad es la suma de todas las perfecciones morales de Dios — la gloria ética de su ser.»" },
-      { id:"soberano", label:"Soberano", description:"Dios gobierna sobre toda la creación con autoridad absoluta y sin limitación. Nada ocurre sin su permiso o decreto. Su providencia sustenta y dirige todo acontecimiento sin excepción.", verse:"Daniel 4:35", verseText:"«Hace según su voluntad en el ejército del cielo y en los habitantes de la tierra, sin que haya quien detenga su mano»", cite:"Calvino: «La soberanía de Dios no vulnera la realidad de las causas segundas ni la responsabilidad humana.»" },
-    ];
+<canvas id="canvas"></canvas>
+<div id="progress"></div>
+<nav id="nav-dots" aria-label="Actos"></nav>
 
-    const creationLimits = [
-      { id:"no_define", label:"No define a Dios", description:"La creación es el producto libre de Dios, no su definición ni su necesidad. Dios no precisa la creación para ser perfecto, completo o Dios." },
-      { id:"no_contiene", label:"No contiene a Dios", description:"Ningún espacio, lugar o dimensión puede limitar o contener al Creador. Dios trasciende absolutamente toda categoría espacial y dimensional." },
-      { id:"no_vida", label:"Sin vida propia", description:"La materia no posee vida inherente. La vida existe en la creación únicamente porque Dios la infunde y la sustenta continuamente (conservatio Dei) en cada instante." },
-      { id:"no_esencia", label:"Sin esencia divina", description:"Ningún átomo creado participa de la naturaleza divina. La esencia de Dios jamás se transfiere, fragmenta ni comunica a ningún elemento de lo creado." },
-      { id:"no_fusion", label:"Sin fusión posible", description:"No hay absorción, emanación ni continuidad ontológica entre el Creador y la criatura. El Concilio de Calcedonia (451 d.C.) anticipa esta lógica: 'sin confusión, sin mezcla'." },
-      { id:"no_atributos", label:"Sin atributos divinos", description:"La creación no es omnisciente, omnipotente ni eterna. Solo posee cualidades derivadas, contingentes y finitas — dones otorgados, no perfecciones intrínsecas." },
-      { id:"depende", label:"Dependencia total", description:"La creación existe en dependencia absoluta de Dios. Sin su concurso providencial (concursus Dei), cesaría de existir en este mismo instante." },
-      { id:"sostenida", label:"Sostenida continuamente", description:"La preservación del universo (conservatio) es una acción divina constante y activa. El cosmos no se auto-mantiene en ningún sentido ni por un instante." },
-    ];
+<!-- ═══════════════════════════════ INTRO -->
+<section id="s-intro" class="vis">
+  <div class="eyebrow a">Una experiencia teológica visual</div>
+  <div class="act-title a d1" style="color:var(--gold);font-size:clamp(3rem,10vw,8rem);letter-spacing:.12em;">CORRUPTIO</div>
+  <div class="act-sub a d2">La Caída de la Mente</div>
+  <div class="divider a d3"></div>
+  <p class="a d3" style="font-family:'Cinzel',serif;font-size:clamp(.75rem,1.3vw,.95rem);letter-spacing:.22em;color:var(--gold-dim);">
+    DISEÑO ORIGINAL · CORRUPCIÓN · CEGUEDAD · REGENERACIÓN
+  </p>
+  <div class="heart-wrap a d4">
+    <svg class="heart-svg heart-gold" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80 132 C80 132 18 88 18 53 C18 32 34 20 52 23 C63 25 73 34 80 46 C87 34 97 25 108 23 C126 20 142 32 142 53 C142 88 80 132 80 132Z"
+            fill="rgba(201,168,76,.07)" stroke="#C9A84C" stroke-width=".8"/>
+      <path d="M80 116 C80 116 34 78 34 54 C34 40 44 30 57 33 C66 35 74 43 80 53 C86 43 94 35 103 33 C116 30 126 40 126 54 C126 78 80 116 80 116Z"
+            fill="rgba(201,168,76,.04)" stroke="#C9A84C" stroke-width=".5" opacity=".5"/>
+      <path d="M66 42 Q56 34 52 41 Q48 50 57 57" stroke="#C9A84C" stroke-width=".6" fill="none" opacity=".5"/>
+      <path d="M94 42 Q104 34 108 41 Q112 50 103 57" stroke="#C9A84C" stroke-width=".6" fill="none" opacity=".5"/>
+      <line x1="63" y1="52" x2="58" y2="72" stroke="#C9A84C" stroke-width=".5" opacity=".4"/>
+      <line x1="74" y1="56" x2="71" y2="80" stroke="#C9A84C" stroke-width=".5" opacity=".35"/>
+      <line x1="86" y1="56" x2="89" y2="80" stroke="#C9A84C" stroke-width=".5" opacity=".35"/>
+      <line x1="97" y1="52" x2="102" y2="72" stroke="#C9A84C" stroke-width=".5" opacity=".4"/>
+      <circle cx="80" cy="74" r="3.5" fill="rgba(201,168,76,.5)"/>
+      <circle cx="80" cy="74" r="9"   fill="none" stroke="#C9A84C" stroke-width=".4" opacity=".3"/>
+      <circle cx="80" cy="74" r="20"  fill="none" stroke="#C9A84C" stroke-width=".3" opacity=".15"/>
+    </svg>
+  </div>
+  <div class="scroll-hint a d5">DESCENDER ↓</div>
+</section>
 
-    const heresies = [
-      { id:"pantheism", name:"Panteísmo", sub:"Dios = universo", error:"Identifica a Dios con el cosmos. La creación es la autoexpresión necesaria de la divinidad. Todo es Dios.", refutation:"Niega la trascendencia divina. Si Dios es el universo, Él cambiaría, sufriría y moriría con él — contrario a su inmutabilidad y aseidad absolutas.", ref:"Spinoza · Hegel · filosofía vedanta" },
-      { id:"panentheism", name:"Panenteísmo", sub:"El universo está 'en' Dios", error:"El mundo es el 'cuerpo' de Dios o está contenido en su ser. Dios contiene pero trasciende el cosmos.", refutation:"Compromete la aseidad divina — si el universo está en Dios, Dios depende del universo para ser lo que es, y el sufrimiento creatural contamina su ser.", ref:"Whitehead · Hartshorne · teología del proceso" },
-      { id:"emanationism", name:"Emanatismo", sub:"La creación emana de la esencia divina", error:"El universo fluye necesariamente de la esencia de Dios como luz del sol. La creación comparte naturaleza divina de manera degradada.", refutation:"La creación ex nihilo reformada niega cualquier continuidad ontológica. Dios crea voluntariamente, no por necesidad, y la criatura no posee ninguna fracción de su esencia.", ref:"Plotino · neoplatonismo · gnosis" },
-    ];
+<!-- ═══════════════════════════════ ACT I -->
+<section id="s1">
+  <div class="eyebrow a">Acto I</div>
+  <h2 class="act-title a d1" style="color:#F5D170;">DISEÑO ORIGINAL</h2>
+  <div class="act-sub a d2">Del orden perfecto</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#8B6A20,transparent)"></div>
+  <p class="verse a d3">"Y vio Dios todo lo que había hecho, y he aquí que era bueno en gran manera."</p>
+  <div class="verse-ref a d4">GÉNESIS 1:31</div>
+  <p class="body-txt a d4">
+    El corazón como templo. La mente como geometría perfecta.<br>
+    El entendimiento orientado hacia su Creador.<br>
+    La voluntad alineada con el bien supremo.
+  </p>
+  <div class="a d5" style="font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.4em;color:var(--gold-dim);margin-top:2.2rem;">
+    ∴ ORDEN · ARMONÍA · LUZ ABSOLUTA
+  </div>
+</section>
 
-    function App() {
-      const [selAttr, setSelAttr] = useState(null);
-      const [selLimit, setSelLimit] = useState(null);
-      const [selHeresy, setSelHeresy] = useState(null);
+<!-- ═══════════════════════════════ ACT II -->
+<section id="s2">
+  <div class="eyebrow a">Acto II</div>
+  <h2 class="act-title a d1" style="color:#CC6060;">LA CAÍDA</h2>
+  <div class="act-sub a d2">La fractura del ser</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#6B2020,transparent)"></div>
+  <p class="verse a d3" style="color:#D0B0A0;">
+    "Y vio Jehová que la maldad de los hombres era mucha en la tierra,
+    y que todo designio de los pensamientos del corazón de ellos
+    era de continuo solamente el mal."
+  </p>
+  <div class="verse-ref a d4" style="color:#6B3020;">GÉNESIS 6:5</div>
+  <p class="body-txt a d4" style="color:#7A6050;">
+    No una caída accidental. Una reorientación fundamental del entendimiento.
+    El corazón comienza a girar sobre sí mismo.
+    La primera grieta aparece en el templo.
+  </p>
+  <div class="a d5 noise">
+    PECADO∷CORRUPCIÓN∷FRACTURA∷PECADO∷CORRUPCIÓN∷FRACTURA∷PECADO∷CORRUPCIÓN∷FRACTURA∷PECADO∷CORRUPCIÓN∷
+  </div>
+</section>
 
-      const toggleAttr = (a) => { setSelAttr(selAttr?.id === a.id ? null : a); setSelLimit(null); };
-      const toggleLimit = (l) => { setSelLimit(selLimit?.id === l.id ? null : l); setSelAttr(null); };
-      const toggleHeresy = (h) => setSelHeresy(selHeresy?.id === h.id ? null : h);
+<!-- ═══════════════════════════════ ACT III -->
+<section id="s3">
+  <div class="eyebrow a">Acto III</div>
+  <h2 class="act-title a d1 glitch" data-text="LA DISTORSIÓN" style="color:#CC3030;">LA DISTORSIÓN</h2>
+  <div class="act-sub a d2">Cuando la oscuridad parece luz</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#8B1A1A,transparent)"></div>
+  <p class="verse a d3" style="color:#CC9080;">
+    "¡Ay de los que a lo malo dicen bueno, y a lo bueno malo;
+    que hacen de la luz tinieblas, y de las tinieblas luz;
+    que ponen lo amargo por dulce, y lo dulce por amargo!"
+  </p>
+  <div class="verse-ref a d4" style="color:#6B2018;">ISAÍAS 5:20</div>
+  <p class="body-txt a d4" style="color:#705040;">
+    La inversión de la realidad. El entendimiento caído no evalúa correctamente.
+    Llama virtud al vicio. Llama progreso a la destrucción.
+    La interfaz se ha corrompido.
+  </p>
+  <div class="a d5 noise" style="color:#6B1515;">
+    LO_MALO="BUENO" ∷ LO_BUENO="MALO" ∷ LUZ=TINIEBLAS ∷ TINIEBLAS=LUZ ∷ AMARGO="DULCE" ∷ DULCE="AMARGO" ∷
+  </div>
+</section>
 
-      return (
-        <div style={{minHeight:"100vh",background:"#070609",color:"#fff",fontFamily:"Georgia,'Times New Roman',serif",position:"relative",overflow:"hidden"}}>
-          <div style={{position:"absolute",top:0,left:0,right:0,height:"60%",background:"radial-gradient(ellipse 70% 50% at 28% -5%, rgba(255,175,40,0.07) 0%, transparent 70%)",pointerEvents:"none"}} />
-          <div style={{position:"absolute",top:0,left:0,right:0,height:"60%",background:"radial-gradient(ellipse 70% 50% at 72% -5%, rgba(70,120,255,0.07) 0%, transparent 70%)",pointerEvents:"none"}} />
+<!-- ═══════════════════════════════ ACT IV -->
+<section id="s4">
+  <div class="eyebrow a">Acto IV</div>
+  <h2 class="act-title a d1" style="color:#AA3030;font-size:clamp(2rem,5.5vw,4.5rem);">MENTE<br>ENTENEBRECIDA</h2>
+  <div class="act-sub a d2">El templo inundado</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#5A1515,transparent)"></div>
+  <p class="verse a d3" style="color:#AA8070;">
+    "Que ya no andéis como los otros gentiles, que andan en la vanidad de su mente,
+    teniendo el entendimiento entenebrecido, ajenos de la vida de Dios
+    por la ignorancia que en ellos hay, por la dureza de su corazón."
+  </p>
+  <div class="verse-ref a d4" style="color:#5A2018;">EFESIOS 4:17-18</div>
+  <p class="body-txt a d4" style="color:#6A4030;">
+    Un templo que era de adoración — ahora inundado, abandonado.
+    Las estatuas se han roto. Los neones mienten.
+    El corazón: endurecido como piedra.
+  </p>
+  <!-- Heart map table -->
+  <div class="a d5">
+    <table class="sin-table">
+      <thead><tr><th>PECADO</th><th>EFECTO VISUAL EN EL CORAZÓN</th></tr></thead>
+      <tbody>
+        <tr><td>Orgullo</td><td>grietas verticales en el núcleo</td></tr>
+        <tr><td>Idolatría</td><td>estatuas falsas en el altar</td></tr>
+        <tr><td>Ceguera</td><td>sombras sobre los ojos</td></tr>
+        <tr><td>Vanidad</td><td>espejos rotos en los muros</td></tr>
+        <tr><td>Carne</td><td>raíces negras en la base</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
-          <div style={{maxWidth:"1180px",margin:"0 auto",padding:"72px 28px 96px"}}>
+<!-- ═══════════════════════════════ ACT V -->
+<section id="s5">
+  <div class="eyebrow a">Acto V</div>
+  <h2 class="act-title a d1" style="color:#882020;font-size:clamp(1.8rem,5vw,4rem);">INCAPACIDAD<br>ESPIRITUAL</h2>
+  <div class="act-sub a d2">Lo que el natural no puede recibir</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#4A1010,transparent)"></div>
+  <p class="verse a d3" style="color:#9A7060;">
+    "Pero el hombre natural no percibe las cosas que son del Espíritu de Dios,
+    porque para él son locura, y no las puede entender,
+    porque se han de discernir espiritualmente."
+  </p>
+  <div class="verse-ref a d4" style="color:#4A1A10;">1 CORINTIOS 2:14</div>
+  <div class="a d5" style="margin-top:2rem;">
+    <div style="font-family:'Space Mono',monospace;font-size:.68rem;max-width:420px;color:#5A2A18;line-height:1.9;letter-spacing:.05em;" id="cr-text">
+      <!-- corrupted text injected by JS -->
+    </div>
+  </div>
+</section>
 
-            {/* HEADER */}
-            <div style={{textAlign:"center",marginBottom:"72px"}}>
-              <div style={{fontSize:"11px",letterSpacing:"0.55em",color:"rgba(200,170,95,0.45)",textTransform:"uppercase",marginBottom:"22px"}}>
-                Teología Reformada · Distinción Ontológica · Creatio Ex Nihilo
-              </div>
-              <h1 style={{margin:0,letterSpacing:"0.03em",lineHeight:1.04}}>
-                <span style={{display:"block",fontSize:"clamp(28px, 4.5vw, 58px)",fontWeight:"bold",color:"rgba(238,225,198,0.88)"}}>DIOS ES</span>
-                <span style={{display:"block",fontSize:"clamp(44px, 8vw, 106px)",fontWeight:"bold",color:"rgba(255,212,72,0.95)"}}>LA NO-CREACIÓN</span>
-              </h1>
-              <div style={{marginTop:"14px",fontSize:"15px",letterSpacing:"0.28em",color:"rgba(180,162,135,0.62)",textTransform:"uppercase"}}>
-                El Increado · Distinción absoluta y permanente
-              </div>
+<!-- ═══════════════════════════════ ACT VI — DARKEST -->
+<section id="s6">
+  <div class="eyebrow a" style="color:#4A1A1A;">Acto VI</div>
+  <h2 class="act-title a d1" style="color:#882020;text-shadow:0 0 40px rgba(140,20,20,.45);font-size:clamp(2rem,5.5vw,4.5rem);">MENTE<br>REPROBADA</h2>
+  <div class="act-sub a d2" style="color:#4A2A2A;">El trono vacío · El juicio más terrible</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#4A1010,transparent)"></div>
+  <p class="verse a d3" style="color:#8A4A3A;font-size:clamp(1.1rem,2.2vw,1.6rem);">
+    "Y como ellos no aprobaron tener en cuenta a Dios,
+    Dios los entregó a una mente reprobada,
+    para hacer cosas que no convienen."
+  </p>
+  <div class="verse-ref a d4" style="color:#4A1515;">ROMANOS 1:28</div>
+  <p class="body-txt a d4" style="color:#4A3028;max-width:520px;">
+    El juicio más terrible no es el fuego externo.<br>
+    Es ser entregado al propio deseo.<br>
+    Dios se retira. El hombre ocupa el centro vacío.<br>
+    Un trono. Una voluntad soberana. Sin Dios.
+  </p>
+  <div class="a d5 noise" style="color:#4A1515;font-size:.44rem;opacity:.35;margin-top:2rem;">
+    [REPROBADO]∷[ENTREGADO]∷[REPROBADO]∷[ENTREGADO]∷[REPROBADO]∷[ENTREGADO]∷[REPROBADO]∷[ENTREGADO]∷[REPROBADO]∷
+  </div>
+  <!-- Dead heart -->
+  <div class="a d6" style="margin-top:2.5rem;">
+    <svg width="90" height="90" viewBox="0 0 160 160" fill="none" opacity=".35">
+      <path d="M80 132 C80 132 18 88 18 53 C18 32 34 20 52 23 C63 25 73 34 80 46 C87 34 97 25 108 23 C126 20 142 32 142 53 C142 88 80 132 80 132Z"
+            fill="rgba(80,10,10,.3)" stroke="#5A1515" stroke-width="1"/>
+      <line x1="68" y1="40" x2="72" y2="90" stroke="#3A0808" stroke-width=".8"/>
+      <line x1="80" y1="38" x2="80" y2="105" stroke="#3A0808" stroke-width=".8"/>
+      <line x1="92" y1="40" x2="88" y2="90" stroke="#3A0808" stroke-width=".8"/>
+      <line x1="50" y1="65" x2="110" y2="75" stroke="#3A0808" stroke-width=".6"/>
+    </svg>
+  </div>
+</section>
 
-              <div style={{marginTop:"40px",display:"flex",flexWrap:"wrap",justifyContent:"center",gap:"10px"}}>
-                {divineAttributes.map(a => (
-                  <button key={a.id} className={`pill${selAttr?.id===a.id?" active":""}`} onClick={()=>toggleAttr(a)}
-                    style={{padding:"9px 22px",borderRadius:"9999px",border:`1px solid rgba(255,200,75,${selAttr?.id===a.id?"0.65":"0.22"})`,background:selAttr?.id===a.id?"rgba(255,185,50,0.18)":"rgba(255,255,255,0.04)",color:selAttr?.id===a.id?"rgba(255,235,150,1)":"rgba(198,184,158,0.85)",fontSize:"14px"}}>
-                    {a.label}
-                  </button>
-                ))}
-              </div>
+<!-- ═══════════════════════════════ ACT VII — MIRACLE -->
+<section id="s7">
+  <div class="eyebrow a" style="color:#6A6050;">Acto VII</div>
+  <div class="a d1" style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.5em;color:#2A2820;margin-bottom:2rem;">
+    SILENCIO ABSOLUTO ·· OSCURIDAD TOTAL ·· NADA
+  </div>
+  <h2 class="act-title a d2" style="color:#E8E0C8;text-shadow:0 0 80px rgba(230,220,180,.5);">EL MILAGRO</h2>
+  <div class="act-sub a d3" style="color:#9A9070;">La luz que no nace del hombre</div>
+  <div class="divider a d3" style="background:linear-gradient(to bottom,transparent,#B0A870,transparent)"></div>
+  <p class="verse a d4" style="color:#D8D0B8;font-size:clamp(1.1rem,2.4vw,1.7rem);">
+    "Os daré corazón nuevo, y pondré espíritu nuevo dentro de vosotros;
+    y quitaré de vuestra carne el corazón de piedra,
+    y os daré un corazón de carne."
+  </p>
+  <div class="verse-ref a d5" style="color:#9A9060;">EZEQUIEL 36:26</div>
+  <p class="body-txt a d5" style="color:#807860;margin-top:1.5rem;">
+    Una luz entra desde arriba. No nace desde el hombre.<br>
+    No es decisión. No es esfuerzo intelectual.<br>
+    Es intervención soberana desde fuera del sistema.<br>
+    El corazón de piedra cae. Debajo: vida.
+  </p>
+  <div class="light-beam a d6"></div>
+</section>
 
-              {selAttr && (
-                <div className="detail-panel" style={{marginTop:"26px",padding:"28px 36px 24px",borderRadius:"20px",border:"1px solid rgba(255,200,75,0.22)",background:"rgba(22,16,4,0.92)",maxWidth:"680px",margin:"26px auto 0",textAlign:"left"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"14px"}}>
-                    <span style={{fontSize:"21px",fontWeight:"bold",color:"rgba(255,220,95,0.97)"}}>{selAttr.label}</span>
-                    <button onClick={()=>setSelAttr(null)} style={{background:"none",border:"none",color:"rgba(160,145,115,0.55)",cursor:"pointer",fontSize:"22px",lineHeight:1,padding:0,fontFamily:"sans-serif"}}>×</button>
-                  </div>
-                  <p style={{color:"rgba(190,178,158,0.92)",lineHeight:1.78,margin:"0 0 16px",fontSize:"15px"}}>{selAttr.description}</p>
-                  <div style={{borderTop:"1px solid rgba(255,200,75,0.1)",paddingTop:"14px",display:"flex",flexDirection:"column",gap:"6px"}}>
-                    <div style={{fontSize:"13px",color:"rgba(200,172,88,0.75)",fontStyle:"italic"}}>{selAttr.verse} — {selAttr.verseText}</div>
-                    <div style={{fontSize:"12px",color:"rgba(148,138,118,0.6)",fontStyle:"italic"}}>{selAttr.cite}</div>
-                  </div>
-                </div>
-              )}
-            </div>
+<!-- ═══════════════════════════════ ACT VIII — RENEWAL -->
+<section id="s8">
+  <div class="eyebrow a" style="color:#5070A0;">Acto VIII</div>
+  <h2 class="act-title a d1" style="color:#C8D8FF;text-shadow:0 0 60px rgba(180,200,255,.45);">RENOVACIÓN</h2>
+  <div class="act-sub a d2" style="color:#6888B8;">Metamorfosis del entendimiento</div>
+  <div class="divider a d2" style="background:linear-gradient(to bottom,transparent,#3858A0,transparent)"></div>
+  <p class="verse a d3" style="color:#C8D5F0;">
+    "No os conforméis a este siglo, sino transformaos por medio de
+    la renovación de vuestro entendimiento, para que comprobéis cuál
+    sea la buena voluntad de Dios, agradable y perfecta."
+  </p>
+  <div class="verse-ref a d4" style="color:#5070A0;">ROMANOS 12:2</div>
+  <p class="body-txt a d4" style="color:#6888B0;margin-top:1.5rem;">
+    El mismo corazón. Pero habitado diferente.<br>
+    Metamorphóo — transformación total de forma.<br>
+    No conformación al molde del siglo.<br>
+    El templo restaurado. La ciudad reconstruida.
+  </p>
+  <!-- Restored heart -->
+  <div class="a d5">
+    <svg class="heart-svg heart-divine" width="120" height="120" viewBox="0 0 160 160" fill="none" style="display:block;margin:2rem auto 0;">
+      <path d="M80 132 C80 132 18 88 18 53 C18 32 34 20 52 23 C63 25 73 34 80 46 C87 34 97 25 108 23 C126 20 142 32 142 53 C142 88 80 132 80 132Z"
+            fill="rgba(180,200,255,.1)" stroke="#A0C0FF" stroke-width=".8"/>
+      <path d="M66 42 Q56 34 52 41 Q48 50 57 57" stroke="#A0C0FF" stroke-width=".6" fill="none" opacity=".6"/>
+      <path d="M94 42 Q104 34 108 41 Q112 50 103 57" stroke="#A0C0FF" stroke-width=".6" fill="none" opacity=".6"/>
+      <line x1="63" y1="52" x2="58" y2="72" stroke="#A0C0FF" stroke-width=".5" opacity=".5"/>
+      <line x1="74" y1="56" x2="71" y2="80" stroke="#A0C0FF" stroke-width=".5" opacity=".45"/>
+      <line x1="86" y1="56" x2="89" y2="80" stroke="#A0C0FF" stroke-width=".5" opacity=".45"/>
+      <line x1="97" y1="52" x2="102" y2="72" stroke="#A0C0FF" stroke-width=".5" opacity=".5"/>
+      <circle cx="80" cy="74" r="4" fill="rgba(180,200,255,.6)"/>
+      <circle cx="80" cy="74" r="10" fill="none" stroke="#A0C0FF" stroke-width=".4" opacity=".4"/>
+      <circle cx="80" cy="74" r="22" fill="none" stroke="#A0C0FF" stroke-width=".3" opacity=".2"/>
+    </svg>
+  </div>
+  <div class="a d6" style="font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.4em;color:#4060A0;margin-top:1.5rem;">
+    ∴ VERDAD · ESPÍRITU · DISCERNIMIENTO
+  </div>
+</section>
 
-            {/* MAIN GRID */}
-            <div className="main-grid" style={{display:"grid",gridTemplateColumns:"1fr 40px 1fr",gap:"28px",alignItems:"start"}}>
+<!-- ═══════════════════════════════ INTERACTIVE FILTER -->
+<section id="s-filter">
+  <div class="eyebrow a">Experimento visual interactivo</div>
+  <h2 class="act-title a d1" style="color:var(--gold);font-size:clamp(1.8rem,4vw,3.5rem);">EL FILTRO<br>DE LA MENTE</h2>
+  <div class="act-sub a d2">La noética del pecado · Visualizada</div>
+  <div class="divider a d2"></div>
+  <p class="a d2" style="font-size:clamp(.85rem,1.5vw,1rem);color:var(--muted);max-width:560px;line-height:1.9;">
+    La misma realidad. Dos entendimientos. Una diferencia radical.
+  </p>
+  <div class="a d3" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:660px;">
+    <div class="filter-tabs">
+      <button class="ftab nat on" onclick="setFilter('nat')">MENTE NATURAL</button>
+      <button class="ftab ren"    onclick="setFilter('ren')">MENTE RENOVADA</button>
+    </div>
+    <div class="fbox nat" id="fbox">
+      <div id="fc-nat">
+        <p style="font-style:italic;">"El hombre es la medida de todas las cosas. La razón humana, iluminada por sí misma, puede alcanzar la verdad última. La conciencia individual es la autoridad suprema. No hay juicio más allá de la muerte."</p>
+        <p class="code">// ERROR: referencia externa no reconocida<br>// SOURCE: yo_mismo.exe<br>// VERDAD: undefined<br>// DIOS: null<br>// PROPÓSITO: null</p>
+      </div>
+      <div id="fc-ren" style="display:none;">
+        <p style="font-style:italic;">"El hombre es criatura hecha a imagen de Dios. La razón renovada, iluminada por el Espíritu y la Escritura, comienza a ver la realidad como es. Hay juicio, gracia, redención y propósito eterno."</p>
+        <p class="code" style="color:#7090D0;">// REFERENCIA: Escritura · Espíritu · Gracia<br>// SOURCE: Logos_eterno.exe<br>// VERDAD: Jesucristo — Juan 14:6<br>// DIOS: presente · soberano · redentor<br>// PROPÓSITO: "para gloria suya"</p>
+      </div>
+    </div>
+    <p class="fdesc" id="fdesc">
+      La mente natural ve la misma realidad — pero la interpreta a través del filtro de la carne. Las palabras son iguales. La comprensión: radicalmente distinta.
+    </p>
+  </div>
+</section>
 
-              {/* LEFT — DIOS */}
-              <div style={{borderRadius:"28px",border:"1px solid rgba(255,198,70,0.1)",background:"rgba(255,175,40,0.025)",padding:"44px 36px",display:"flex",flexDirection:"column",minHeight:"580px"}}>
-                <div style={{textAlign:"center"}}>
-                  <div style={{fontSize:"11px",letterSpacing:"0.38em",color:"rgba(200,168,88,0.42)",textTransform:"uppercase",marginBottom:"8px"}}>El Creador</div>
-                  <div style={{fontSize:"34px",fontWeight:"bold",color:"rgba(255,240,198,0.95)",letterSpacing:"0.09em",marginBottom:"36px"}}>DIOS</div>
-                  <div style={{width:"96px",height:"96px",margin:"0 auto 36px",borderRadius:"50%",background:"radial-gradient(circle at 40% 32%, rgba(255,255,255,1) 0%, rgba(255,235,140,0.92) 28%, rgba(255,170,40,0.55) 62%, transparent 100%)",animation:"orb-float 5s ease-in-out infinite, orb-glow 3.5s ease-in-out infinite"}} />
-                </div>
-                <div style={{display:"flex",flexDirection:"column",gap:"16px",flex:1}}>
-                  {[
-                    {title:"Esencia incomunicable",body:"Ningún átomo creado contiene naturaleza divina. La esencia increada jamás se divide, transfiere ni comunica a lo creado — ni siquiera de forma parcial o degradada."},
-                    {title:"Distinción ontológica absoluta",body:"Dios no se fusiona con la creación. No hay absorción, emanación ni continuidad ontológica entre Creador y criatura. Esta distinción es permanente e irreversible."},
-                    {title:"Creador voluntario y libre",body:"La creación no fue necesaria para Dios. Fue un acto libre de su voluntad soberana. Dios es perfectamente completo — ad intra — sin la creación."},
-                  ].map(({title,body})=>(
-                    <div key={title} style={{borderRadius:"14px",background:"rgba(0,0,0,0.42)",border:"1px solid rgba(255,198,70,0.1)",padding:"18px 20px"}}>
-                      <h3 style={{fontSize:"15px",fontWeight:"bold",color:"rgba(255,215,95,0.9)",margin:"0 0 8px"}}>{title}</h3>
-                      <p style={{color:"rgba(172,162,142,0.88)",lineHeight:1.74,margin:0,fontSize:"14px"}}>{body}</p>
-                    </div>
-                  ))}
-                </div>
-                <div style={{marginTop:"26px",textAlign:"center",color:"rgba(135,124,102,0.62)",fontStyle:"italic",fontSize:"14px",borderTop:"1px solid rgba(255,198,70,0.07)",paddingTop:"20px"}}>
-                  «El Creador permanece eternamente distinto de todo lo creado.»
-                </div>
-              </div>
+<!-- ═══════════════════════════════ CLOSING -->
+<section id="s-close">
+  <div id="stars"></div>
+  <p class="final-line a">
+    "La oscuridad del hombre no es ausencia de inteligencia…<br>
+    sino ausencia de Dios."
+  </p>
+  <div class="divider a d2"></div>
+  <div class="final-promise a d3">
+    "Os daré corazón nuevo."
+  </div>
+  <div class="a d4" style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.4em;color:var(--gold-deep);margin-top:3rem;">
+    EZEQUIEL 36:26 · ROMANOS 12:2 · EFESIOS 4:23
+  </div>
+</section>
 
-              {/* CENTER BAR */}
-              <div className="sep-bar" style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"580px"}}>
-                <div style={{position:"relative",height:"540px",width:"4px",borderRadius:"999px",background:"linear-gradient(to bottom, rgba(255,245,210,0.92) 0%, rgba(255,205,75,0.75) 22%, rgba(255,255,255,0.95) 50%, rgba(145,188,255,0.75) 78%, rgba(175,210,255,0.65) 100%)",animation:"bar-pulse 4.5s ease-in-out infinite"}}>
-                  <div style={{position:"absolute",inset:"-6px 0",borderRadius:"999px",background:"inherit",filter:"blur(6px)",opacity:0.45}} />
-                </div>
-              </div>
+<script>
+/* ── CANVAS PARTICLES ───────────────── */
+const CV = document.getElementById('canvas');
+const cx = CV ? CV.getContext('2d') : null;
+let W = innerWidth, H = innerHeight;
+function resize(){ if(!CV||!cx) return; W = CV.width = innerWidth; H = CV.height = innerHeight; }
+resize(); addEventListener('resize', resize);
 
-              {/* RIGHT — CREACIÓN */}
-              <div style={{borderRadius:"28px",border:"1px solid rgba(145,188,255,0.1)",background:"rgba(70,115,255,0.02)",padding:"44px 36px",display:"flex",flexDirection:"column",minHeight:"580px"}}>
-                <div style={{textAlign:"center"}}>
-                  <div style={{fontSize:"11px",letterSpacing:"0.38em",color:"rgba(135,168,220,0.42)",textTransform:"uppercase",marginBottom:"8px"}}>Lo creado</div>
-                  <div style={{fontSize:"34px",fontWeight:"bold",color:"rgba(195,218,255,0.9)",letterSpacing:"0.09em",marginBottom:"32px"}}>CREACIÓN</div>
-                </div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px",marginBottom:"20px"}}>
-                  {creationLimits.map(l=>(
-                    <button key={l.id} className={`lim-btn${selLimit?.id===l.id?" active":""}`} onClick={()=>toggleLimit(l)}
-                      style={{borderRadius:"12px",border:`1px solid rgba(140,185,255,${selLimit?.id===l.id?"0.5":"0.12"})`,background:selLimit?.id===l.id?"rgba(60,110,240,0.12)":"rgba(0,0,0,0.38)",padding:"13px 15px",color:selLimit?.id===l.id?"rgba(200,220,255,1)":"rgba(160,182,220,0.82)",fontSize:"13px",fontWeight:"500",lineHeight:1.35}}>
-                      {l.label}
-                    </button>
-                  ))}
-                </div>
-                {selLimit && (
-                  <div className="detail-panel" style={{borderRadius:"14px",border:"1px solid rgba(140,185,255,0.22)",background:"rgba(8,12,30,0.88)",padding:"18px 20px",marginBottom:"18px"}}>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}}>
-                      <span style={{fontSize:"15px",fontWeight:"bold",color:"rgba(178,208,255,0.95)"}}>{selLimit.label}</span>
-                      <button onClick={()=>setSelLimit(null)} style={{background:"none",border:"none",color:"rgba(120,150,200,0.45)",cursor:"pointer",fontSize:"20px",padding:0,lineHeight:1,fontFamily:"sans-serif"}}>×</button>
-                    </div>
-                    <p style={{color:"rgba(152,175,215,0.88)",lineHeight:1.74,margin:0,fontSize:"14px"}}>{selLimit.description}</p>
-                  </div>
-                )}
-                <div style={{flex:1,borderRadius:"18px",border:"1px solid rgba(140,185,255,0.1)",background:"rgba(12,18,45,0.5)",padding:"22px 20px"}}>
-                  <div style={{fontSize:"16px",fontWeight:"bold",color:"rgba(198,218,255,0.9)",marginBottom:"12px"}}>La creación es dependiente</div>
-                  <div style={{display:"flex",flexDirection:"column",gap:"11px",fontSize:"14px",color:"rgba(148,172,215,0.85)",lineHeight:1.75}}>
-                    <p style={{margin:0}}>La materia no posee vida inherente. No existe poder autónomo en la creación para sostenerse a sí misma ni por un instante.</p>
-                    <p style={{margin:0}}>Todo movimiento, orden y continuidad existen porque Dios sustenta activamente el universo mediante su concurso providencial.</p>
-                    <p style={{margin:0}}>La creación interactúa con Dios porque Él la sustenta, no porque participe de su esencia. Inmanencia no implica mezcla.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+let actNow = 0;
 
-            {/* SIN CONFUSIÓN */}
-            <div style={{marginTop:"72px",borderRadius:"28px",border:"1px solid rgba(255,198,70,0.1)",background:"rgba(7,5,2,0.92)",padding:"56px 44px",textAlign:"center"}}>
-              <h2 style={{fontSize:"clamp(20px, 3.8vw, 44px)",color:"rgba(255,240,198,0.95)",fontWeight:"bold",margin:"0 0 18px",letterSpacing:"0.04em"}}>
-                SIN CONFUSIÓN · SIN MEZCLA · SIN FUSIÓN
-              </h2>
-              <p style={{maxWidth:"700px",margin:"0 auto 48px",color:"rgba(172,162,142,0.86)",fontSize:"17px",lineHeight:1.82}}>
-                La creación jamás se convierte en Dios, ni Dios se convierte en creación. El universo no es fuente de vida, conciencia ni divinidad. Todo depende absolutamente del Ser increado que sostiene cada instante de existencia.
-              </p>
-              <div className="bottom-grid" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"20px",textAlign:"left"}}>
-                {[
-                  {title:"Trascendencia",icon:"↑",body:"Dios existe fuera y por encima de toda categoría creada. No puede ser contenido, definido ni limitado por el universo."},
-                  {title:"Inmanencia",icon:"◎",body:"Dios sustenta continuamente toda la existencia sin mezclarse con ella. Su presencia omnipresente no compromete su distinción ontológica."},
-                  {title:"Dependencia absoluta",icon:"↓",body:"La creación no posee autonomía ontológica ni poder independiente. Todo el ser creatural es ser donado, derivado y contingente."},
-                ].map(({title,icon,body})=>(
-                  <div key={title} className="section-card" style={{borderRadius:"18px",border:"1px solid rgba(255,255,255,0.06)",background:"rgba(255,255,255,0.03)",padding:"26px 22px"}}>
-                    <div style={{fontSize:"22px",color:"rgba(255,198,70,0.55)",marginBottom:"10px"}}>{icon}</div>
-                    <div style={{fontSize:"18px",fontWeight:"bold",color:"rgba(255,218,105,0.9)",marginBottom:"10px"}}>{title}</div>
-                    <p style={{color:"rgba(162,152,132,0.86)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+const SCHEMES = [
+  [201,168,76],  // 0 intro - gold
+  [201,168,76],  // 1 design - gold
+  [180,100,50],  // 2 fall
+  [160,50,30],   // 3 distortion
+  [140,30,30],   // 4 dark
+  [110,20,20],   // 5 incapacity
+  [80,10,10],    // 6 reprobate
+  [220,210,175], // 7 miracle
+  [170,195,255], // 8 renewal
+  [150,170,230], // 9 filter
+  [190,175,130], // 10 close
+];
 
-            {/* HEREJÍAS */}
-            <div style={{marginTop:"64px"}}>
-              <div style={{textAlign:"center",marginBottom:"36px"}}>
-                <div style={{fontSize:"11px",letterSpacing:"0.5em",color:"rgba(220,80,80,0.4)",textTransform:"uppercase",marginBottom:"10px"}}>Contrastes Doctrinales</div>
-                <h2 style={{fontSize:"clamp(18px, 3vw, 32px)",color:"rgba(235,218,192,0.88)",fontWeight:"bold",margin:0,letterSpacing:"0.03em"}}>LO QUE LA DISTINCIÓN NIEGA</h2>
-                <p style={{marginTop:"10px",color:"rgba(160,148,128,0.65)",fontSize:"14px"}}>Haz clic en cada herejía para ver su error y su refutación reformada</p>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:"18px"}}>
-                {heresies.map(h=>(
-                  <div key={h.id}>
-                    <button className="heresy-card" onClick={()=>toggleHeresy(h)}
-                      style={{borderRadius:"16px",border:`1px solid ${selHeresy?.id===h.id?"rgba(220,80,80,0.4)":"rgba(200,60,60,0.15)"}`,background:selHeresy?.id===h.id?"rgba(120,20,20,0.28)":"rgba(60,5,5,0.18)",padding:"22px 20px",cursor:"pointer"}}>
-                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                        <div>
-                          <div style={{fontSize:"17px",fontWeight:"bold",color:"rgba(240,175,155,0.9)",marginBottom:"4px"}}>{h.name}</div>
-                          <div style={{fontSize:"12px",color:"rgba(200,130,115,0.6)",fontStyle:"italic"}}>{h.sub}</div>
-                        </div>
-                        <span style={{color:"rgba(200,100,80,0.5)",fontSize:"18px",lineHeight:1,marginLeft:"10px"}}>{selHeresy?.id===h.id?"−":"+"}</span>
-                      </div>
-                    </button>
-                    {selHeresy?.id===h.id && (
-                      <div className="detail-panel" style={{borderRadius:"0 0 16px 16px",border:"1px solid rgba(220,80,80,0.3)",borderTop:"none",background:"rgba(25,6,6,0.88)",padding:"20px 22px"}}>
-                        <div style={{marginBottom:"14px"}}>
-                          <div style={{fontSize:"12px",letterSpacing:"0.25em",color:"rgba(220,120,100,0.55)",textTransform:"uppercase",marginBottom:"6px"}}>La posición errada</div>
-                          <p style={{color:"rgba(215,175,165,0.88)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{h.error}</p>
-                        </div>
-                        <div style={{borderTop:"1px solid rgba(200,60,60,0.12)",paddingTop:"14px",marginBottom:"12px"}}>
-                          <div style={{fontSize:"12px",letterSpacing:"0.25em",color:"rgba(100,200,140,0.55)",textTransform:"uppercase",marginBottom:"6px"}}>Refutación reformada</div>
-                          <p style={{color:"rgba(165,210,185,0.88)",lineHeight:1.72,margin:0,fontSize:"14px"}}>{h.refutation}</p>
-                        </div>
-                        <div style={{fontSize:"11px",color:"rgba(148,130,115,0.5)",fontStyle:"italic"}}>Fuentes históricas: {h.ref}</div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* FOOTER */}
-            <div style={{marginTop:"64px",textAlign:"center"}}>
-              <div style={{fontSize:"19px",color:"rgba(198,182,152,0.68)",fontStyle:"italic",marginBottom:"10px"}}>
-                «Porque en Él subsisten todas las cosas.»
-              </div>
-              <div style={{fontSize:"11px",letterSpacing:"0.32em",color:"rgba(118,108,88,0.42)",textTransform:"uppercase"}}>
-                Colosenses 1:17 · Hechos 17:28 · Hebreos 1:3 · Nehemías 9:6
-              </div>
-            </div>
-
-          </div>
-        </div>
-      );
+class P {
+  constructor(){ this.reset(true); }
+  reset(init){
+    this.x  = Math.random()*W;
+    this.y  = init ? Math.random()*H : (actNow>=3&&actNow<=6 ? -10 : H+10);
+    this.sz = Math.random()*1.6+.3;
+    this.vx = (Math.random()-.5)*.35;
+    this.vy = (Math.random()-.5)*.35;
+    this.life = Math.random();
+    this.inc  = Math.random()*.018+.004;
+    this.op   = 0;
+  }
+  step(){
+    if(!cx) return;
+    const s = SCHEMES[actNow]||SCHEMES[0];
+    if(actNow>=3&&actNow<=6){
+      this.vy += .006; this.vx += (Math.random()-.5)*.008;
+    } else if(actNow>=7){
+      this.vy -= .004; this.vx *= .995;
     }
+    this.x += this.vx; this.y += this.vy;
+    this.life += this.inc;
+    this.op = this.life<.5 ? this.life*2 : 1-(this.life-.5)*2;
+    const fade = (actNow>=5&&actNow<=6) ? .28 : .58;
+    cx.globalAlpha = Math.max(0,this.op*fade);
+    cx.fillStyle = `rgb(${s[0]},${s[1]},${s[2]})`;
+    cx.beginPath(); cx.arc(this.x,this.y,this.sz,0,Math.PI*2); cx.fill();
+    if(this.life>=1||this.y>H+20||this.y<-20) this.reset(false);
+  }
+}
+const count = Math.min(110, Math.floor(W*H/8000));
+const parts = Array.from({length:count},()=>new P());
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
+let phase=0;
+function frame(){
+  if(!cx){ requestAnimationFrame(frame); return; }
+  cx.clearRect(0,0,W,H);
+  phase+=.004;
+  const pulse=Math.sin(phase)*.5+.5;
+  const s=SCHEMES[actNow]||SCHEMES[0];
+  const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);
+  const a=(actNow>=5&&actNow<=6)?.04:.06+pulse*.04;
+  g.addColorStop(0,`rgba(${s[0]},${s[1]},${s[2]},${a})`);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  cx.globalAlpha=1; cx.fillStyle=g; cx.fillRect(0,0,W,H);
+  parts.forEach(p=>p.step());
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ── SECTION IDs & NAV ──────────────── */
+const ACTS = ['s-intro','s1','s2','s3','s4','s5','s6','s7','s8','s-filter','s-close'];
+const navEl = document.getElementById('nav-dots');
+ACTS.forEach((id,i)=>{
+  const b=document.createElement('button');
+  b.className='dot'+(i===0?' active':'');
+  b.setAttribute('aria-label','Acto '+(i+1));
+  b.onclick=()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  navEl.appendChild(b);
+});
+
+/* ── INTERSECTION OBSERVER ─────────── */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    e.target.classList.add('vis');
+    const i=ACTS.indexOf(e.target.id);
+    if(i>=0){
+      actNow=i;
+      document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+    }
+  });
+},{threshold:.15, rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+/* ── PROGRESS BAR ───────────────────── */
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const t=document.body.scrollHeight-innerHeight;
+  prog.style.width=(scrollY/t*100)+'%';
+});
+
+/* ── CORRUPTED TEXT (ACT V) ─────────── */
+const orig='PERO EL HOMBRE NATURAL NO PERCIBE LAS COSAS QUE SON DEL ESPÍRITU DE DIOS';
+const corr='P3R0 £L H0MBR3 N@TUR@L N0 P3RC1B3 L@S C0S@S QU3 S0N D3L €$P1R1TU D3 D10S';
+const crEl=document.getElementById('cr-text');
+let crDone=false;
+
+new IntersectionObserver(entries=>{
+  if(!entries[0].isIntersecting||crDone) return;
+  crDone=true;
+  let i=0; crEl.textContent='';
+  const t1=setInterval(()=>{
+    if(i<corr.length){ crEl.textContent+=corr[i++]; }
+    else{
+      clearInterval(t1);
+      setTimeout(()=>{
+        let j=0;
+        const t2=setInterval(()=>{
+          crEl.textContent=orig.slice(0,j)+corr.slice(j);
+          if(++j>orig.length) clearInterval(t2);
+        },28);
+      },1600);
+    }
+  },38);
+},{threshold:.5}).observe(document.getElementById('s5'));
+
+/* ── STARS (CLOSING) ────────────────── */
+const stEl=document.getElementById('stars');
+for(let i=0;i<65;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const sz=Math.random()*2.2+.4;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s`;
+  stEl.appendChild(s);
+}
+
+/* ── FILTER TOGGLE ──────────────────── */
+function setFilter(m){
+  const box=document.getElementById('fbox');
+  const nat=document.querySelector('.ftab.nat');
+  const ren=document.querySelector('.ftab.ren');
+  const fcn=document.getElementById('fc-nat');
+  const fcr=document.getElementById('fc-ren');
+  const desc=document.getElementById('fdesc');
+  if(m==='nat'){
+    box.className='fbox nat'; nat.classList.add('on'); ren.classList.remove('on');
+    fcn.style.display='block'; fcr.style.display='none';
+    desc.textContent='La mente natural ve la misma realidad — pero la interpreta a través del filtro de la carne. Las palabras son iguales. La comprensión: radicalmente distinta.';
+    actNow=9;
+  } else {
+    box.className='fbox ren'; ren.classList.add('on'); nat.classList.remove('on');
+    fcn.style.display='none'; fcr.style.display='block';
+    desc.textContent='El Espíritu ilumina el entendimiento. No elimina la razón — la restaura y reorienta. El mundo se lee ahora desde arriba, desde la perspectiva del Creador.';
+    actNow=8;
+  }
+}
+</script>
 </body>
 </html>
